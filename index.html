@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, user-scalable=no,initial-scale=1,viewport-fit=cover"><title>听弯 · 雾岭拉力</title>
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, user-scalable=no,initial-scale=1,viewport-fit=cover"><title>听弯：雾岭赛车</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;touch-action:none}
 body{background:#19211f;color:#fff;margin:0;overflow:hidden;font:500 clamp(13px,2.05vh,21px)/1.4 "PingFang SC","Microsoft YaHei",sans-serif;--red:#ed4926;--dim:#d1d7d3;--glass:#101918bf}
@@ -264,15 +264,21 @@ body{--red:#ec351b;--cream:#fff8ed;--ink:#0c171b;background:#071013;overscroll-b
  .pit footer button{padding:.55em}
 }
 @media(prefers-reduced-motion:reduce){#toggles i,#toggles i:before{transition:none}}
+#age{position:absolute;bottom:var(--btm);right:var(--r);font-size:clamp(10px,1.55vh,15px);color:#fff9edcc;letter-spacing:.05em;text-shadow:0 1px 4px #000;background:#060c10a8;padding:.26em .6em;border-radius:4px}
+#age b{color:#ffdc97}
+#gameSubtitle{font-weight:850;font-size:clamp(14px,3.3vh,26px);letter-spacing:.5em;margin-right:-.5em;font-style:italic;text-shadow:0 2px 8px #000;margin-top:-5vh}
+#movie{position:absolute;left:var(--l);bottom:var(--btm);background:#0a161ccc;color:white;font-size:13px}
+@media(orientation:portrait){#age{bottom:max(1.4vh,env(safe-area-inset-bottom));right:50%;transform:translateX(50%);white-space:nowrap}#gameSubtitle{position:absolute;top:31vw;margin-top:0}}
+@media(orientation:landscape) and (max-height:340px){#gameSubtitle{margin-top:-3vh}}
 </style>
 <body><canvas id="race"></canvas><canvas id="glass"></canvas><div id="tint"></div><div id="shade"></div>
 <section id="home">
 <img id="cover" alt="">
 <div id="mast">
-<img id="logo" alt="听弯">
+<img id="logo" alt="听弯"><div id="gameSubtitle">雾岭赛车</div>
 <button id="start" class="launch" aria-label="发车"><span>发车</span><svg viewBox="0 0 44 28"><path fill="currentColor" stroke="none" d="M0 1h10l11 13-11 13H0l11-13zm15 0h10l11 13-11 13H15l11-13z"/></svg></button>
 </div>
-<div id="homebar"><button id="stages" aria-label="选择赛段"><svg viewBox="0 0 24 24"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>赛段</button>
+<div id="age"><b>12+</b>　适度游戏，合理安排时间，谨防沉迷</div><div id="homebar"><button id="stages" aria-label="选择赛段"><svg viewBox="0 0 24 24"><path d="M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15m6-12v15"/></svg>赛段</button>
 <button id="show" aria-label="看演示"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" stroke="none" d="M10 7l7 5-7 5z"/></svg>演示</button>
 <button id="shelf" aria-label="奖杯"><svg viewBox="0 0 24 24"><path d="M6 3h12v6a6 6 0 0 1-12 0V3m0 2H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v5m-5 1h10"/></svg>奖杯</button></div>
 </section>
@@ -295,7 +301,7 @@ body{--red:#ec351b;--cream:#fff8ed;--ink:#0c171b;background:#071013;overscroll-b
 <section id="hud" hidden><div id="bar"></div><div id="clock"></div><div id="left"></div><div id="delta"></div>
 <div id="note"><span id="arrow"></span><div><div id="call"></div><div id="dist" class="soft"></div></div></div>
 <div id="split" hidden></div><div id="ready" hidden></div><div id="cent"></div><div id="speed"></div><button id="demoBtn">自动演示中　·　点击接管</button>
-<div id="touch"><div class="row"><button data-key="KeyA" aria-label="左转"><svg viewBox="0 0 24 24"><path d="M16 4l-9 8 9 8"/></svg></button><button data-key="KeyD" aria-label="右转"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8"/></svg></button></div><div class="row"><button id="brake" data-key="KeyS">刹车</button><button id="gas" data-key="KeyW">油门</button></div></div>
+<button id="movie" hidden>录制演示</button><div id="touch"><div class="row"><button data-key="KeyA" aria-label="左转"><svg viewBox="0 0 24 24"><path d="M16 4l-9 8 9 8"/></svg></button><button data-key="KeyD" aria-label="右转"><svg viewBox="0 0 24 24"><path d="M8 4l9 8-9 8"/></svg></button></div><div class="row"><button id="brake" data-key="KeyS">刹车</button><button id="gas" data-key="KeyW">油门</button></div></div>
 </section>
 <section id="results" hidden><div id="post">
 <div id="rlabel"></div><div id="grade"></div><div id="time"></div><div id="summary"></div><div id="best"></div><div id="reward"></div>
@@ -1146,7 +1152,7 @@ function closeSetup(){
 function closePanel(){closeSetup();quiet();stopRec();hide('modal');if(mode==='pause'){mode='race';if(!demo){tiltAngle=null;tiltAxis=0;startTilt()}engine?.wake?.()}else stopTilt()}
 function setScreen(name){
  closeSetup();if(name!=='race')stopTilt();
- hide('hall',name!=='hall');hide('select',name!=='select');hide('full',!document.fullscreenEnabled||name!=='home');hide('sound',!['race','home'].includes(name));
+ hide('movie');hide('hall',name!=='hall');hide('select',name!=='select');hide('full',!document.fullscreenEnabled||name!=='home');hide('sound',!['race','home'].includes(name));
  hide('tint',['home','select','hall'].includes(name));hide('race',['home','select','hall'].includes(name));hide('glass',['home','select','hall'].includes(name));
  mode=name;dirty=true;hide('modal');hide('toast');releaseTouches();keys.clear();quiet();
  hide('home',name!=='home');hide('results',name!=='results');hide('hud',name!=='race');hide('shade',name==='race');hide('options',name!=='home');hide('pause',name!=='race');hide('touch',!touch&&!demo);
@@ -1165,9 +1171,10 @@ function begin(show,kind='normal'){
  engine?.wake?.();
  p=fresh();demo=show;demoRun=show;count=show?0:2.4;spoken=-1;log=[];setScreen('race');hide('demoBtn',!demo||kind==='scout');hide('touch',!touch||kind==='scout');txt('cent','');txt('delta','');txt('ready',(kind==='daily'?'每日 · ':kind==='mist'?'浓雾 · ':'')+names(stage));hide('ready',show);
  if(!show&&tiltBlocked&&!wasBlocked)toast('重力感应不可用，可用左右键转向',2300);
+ if(typeof movie==='function'&&!touch&&demo&&kind==='normal'&&window.MediaRecorder){hide('movie',false);el('movie').onclick=movie}
  if(demo)p.v=13;else if(!auto&&!touch)toast('按住 W 或 ↑ 加速，入弯前松油门',2400)
 }
-function take(){if(eventMode==='scout'&&!replaying)return;if(replaying){endReplay();return}if(demo){demo=false;startTilt();hide('demoBtn');toast('已接管　·　练习模式，成绩不入榜')}}
+function take(){if(eventMode==='scout'&&!replaying)return;if(replaying){endReplay();return}if(demo){demo=false;hide('movie');startTilt();hide('demoBtn');toast('已接管　·　练习模式，成绩不入榜')}}
 function pause(){
  if(!el('modal').hidden||!el('setup').hidden)return closePanel();
  if(mode!=='race')return;
@@ -1292,6 +1299,7 @@ function frame(now){
  if(engine)engine(p,mode==='race'&&sound);
  if(['home','select','hall'].includes(mode)){requestAnimationFrame(frame);return}
  if(mode==='race'||dirty){sc.ghostAt(p,mode==="race"&&ghostOn&&!replaying&&!demoRun&&record[bestKey()]?.log);sc.render(p,raceFog(),wide);dirty=false}if(mode==='race'||mode==='results'||mode==='pause')glass.render(p,dt,wide,raceFog());
+ if(typeof renderMovie==='function')renderMovie();
  requestAnimationFrame(frame)
 }
 let dirty=true;
@@ -1301,6 +1309,66 @@ Promise.all(['sky','dash','trees','wheel','stone','village','logo','cover','alps
 })).then(()=>{
  glass=cockpit(art);window.onresize=()=>{releaseTouches();sc?.resize();glass.resize();dirty=true;previewSetup()};wire();home();loadWorld();frame(performance.now());hide('loading')
 }).catch(e=>{console.error(e);txt('loading','加载失败，请用支持 WebGL 2 的浏览器打开。'+e.message)})
+
+// Browser edition: export only this game's two render surfaces and its driving HUD.
+// No system capture, device track, player voice, or network upload.
+let sessionVideo=null;
+function renderMovie(){
+ const m=sessionVideo;
+ if(!m)return;
+ if(mode!=='race'||!demo||eventMode!=='normal'){m.stop();return}
+ const {ctx:c}=m;
+ const w=1280,h=720;
+ for(const id of ['race','glass'])c.drawImage(el(id),0,0,w,h);
+ c.save();
+ c.scale(w/innerWidth,h/innerHeight);
+ function box(id){
+  const item=el(id),r=item.getBoundingClientRect(),s=getComputedStyle(item);
+  c.fillStyle=s.backgroundColor;c.beginPath();c.roundRect(r.left,r.top,r.width,r.height,parseFloat(s.borderRadius)||0);c.fill()
+ }
+ function label(id){
+  const item=el(id),s=getComputedStyle(item),r=item.getBoundingClientRect();
+  c.font=s.fontStyle+' '+s.fontWeight+' '+s.fontSize+' '+s.fontFamily;
+  c.textAlign=id==='arrow'||id==='speed'?'center':'left';c.textBaseline='middle';c.fillStyle=s.color;
+  c.shadowColor='#0008';c.shadowBlur=4;
+  const x=c.textAlign==='center'?r.x+r.width/2:r.x;
+  c.fillText(id==='speed'?Math.round(p.v*3.6):item.textContent,x,r.y+r.height/2);
+  if(id==='speed'){c.font='bold 12px Arial';c.textAlign='left';c.fillText('KM/H',x+c.measureText('000').width+10,r.y+r.height*.67)}
+  c.shadowBlur=0
+ }
+ box('bar');box('note');box('arrow');
+ ['clock','left','arrow','call','dist','speed'].forEach(label);
+ if(!el('split').hidden){box('split');label('split')}
+ c.restore()
+}
+function movie(){
+ if(sessionVideo)return sessionVideo.stop();
+ if(!demo||mode!=='race'||eventMode!=='normal')return;
+ try{
+  const cv=document.createElement('canvas');cv.width=1280;cv.height=720;
+  const stream=cv.captureStream(30),chunks=[];
+  const type=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
+  const recorder=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:8200000});
+  const tag='tingwan-track-'+(stage+1);
+  recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  recorder.onstop=()=>{
+   stream.getTracks().forEach(t=>t.stop());
+   if(chunks.length){
+    const url=URL.createObjectURL(new Blob(chunks,{type:recorder.mimeType})),a=document.createElement('a');
+    a.href=url;a.download=tag+(type.includes('webm')?'.webm':'.mp4');a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),60000)
+   }
+  };
+  const stop=()=>{
+   if(sessionVideo?.stop!==stop)return;
+   clearTimeout(sessionVideo.timeout);sessionVideo=null;
+   if(recorder.state!=='inactive')recorder.stop();txt('movie','录制演示')
+  };
+  recorder.start(1000);
+  sessionVideo={ctx:cv.getContext('2d'),stop,timeout:setTimeout(stop,24000)};
+  txt('movie','停止并保存')
+ }catch{toast('此浏览器不支持录制')}
+}
 </script><!--
 The MIT License
 
