@@ -258,7 +258,7 @@ const t="170",e={LEFT:0,MIDDLE:1,RIGHT:2,ROTATE:0,DOLLY:1,PAN:2},n={ROTATE:0,PAN
 const courses=[
  {name:'黔岭烟雨',sky:'sky',weather:'阵雨',length:2016,gold:88,silver:102,
   bends:[[29,67,-.021],[135,86,.014],[267,70,.012],[383,72,-.023],[500,52,.015],[592,80,-.014],[719,71,.027],[831,67,-.013],[945,95,-.013],[1095,77,.022],[1207,50,-.012],[1304,87,.016],[1438,65,-.026],[1552,81,.014],[1683,73,-.015],[1791,68,.021],[1903,58,-.011]]},
- {name:'重庆夜行',sky:'city',weather:'夜降',length:2380,gold:95,silver:115,
+ {name:'重庆夜行',sky:'city',weather:'下坡',length:2380,gold:95,silver:115,
   bends:[[58,90,.012],[182,90,-.016],[330,68,.019],[452,73,-.019],[564,84,.013],[780,78,-.019],[885,54,.011],[984,60,.016],[1100,108,-.015],[1270,84,.021],[1400,75,-.018],[1504,69,.014],[1682,97,-.016],[1810,88,.016],[1934,62,-.022],[2062,90,.018],[2218,88,-.012]]},
  {name:'川西天路',sky:'alps',weather:'碎石',length:2180,gold:107,silver:127,
   bends:[[41,56,-.025],[147,70,.022],[256,70,.012],[372,73,-.025],[491,66,.021],[590,55,-.015],[693,86,.019],[812,69,-.026],[929,82,.019],[1058,82,-.019],[1181,72,.024],[1284,67,-.025],[1405,64,.018],[1506,82,-.018],[1627,72,.024],[1730,74,-.023],[1862,58,.019],[1940,60,.012],[2050,68,-.022]]},
@@ -391,7 +391,7 @@ const wet=new T.ShaderMaterial({
  #if JADE
  float stripe=1.-smoothstep(.035,.08,abs(x-2.96));
  float shade=smoothstep(.22,.76,texture2D(noiseMap,v*.0007+vec2(v.x*.0007)).r);
- col=mix(vec3(.097,.113,.085)*(.55+grit*.8),reflectCol,.09);
+ col=vec3(.097,.113,.085)*(.55+grit*.8);
  col=mix(col,vec3(.1,.122,.042),smoothstep(2.85,3.3,x));
  col=mix(col,vec3(.75,.76,.59),stripe*.8);
  col*=.50+shade*1.32;
@@ -416,6 +416,7 @@ const mats=[null,stone,tree,chevron,banner].map((map,i)=>new T.MeshBasicMaterial
 mats.push(wet);
 mats.push(new T.MeshBasicMaterial({map:texture(art.village),side:T.DoubleSide,alphaTest:.51,vertexColors:true}));
 if(city){mats[1].color.set(0x444366);mats[2].color.set(0x373865);mats[3].color.set(0xffe6cf)}
+if(snow)mats[1].color.set(0xf1fbff);
 if(desert||gravel){
  mats[1].onBeforeCompile=shader=>{shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', '#include <map_fragment>\nfloat earth=dot(diffuseColor.rgb,vec3(.28,.62,.1));diffuseColor.rgb='+(desert?'vec3(.68,.32,.126)*(.47+earth*3.7);':'vec3(.29,.245,.215)*(.35+earth*4.7);'))}
 }
@@ -450,7 +451,7 @@ for(let start=-40;start<end+145;start+=80){
   quad(5,at(s,-4.55),at(s,4.55),at(b,4.55),at(b,-4.55),null,-4.55,s,4.55,b);
   const h=t=>desert?.06:gravel?1.44+.7*sin(t/37):bamboo?.66:city?.96:snow?1.8+.68*sin(t/22)+.62*cos(t/33):3.6+1.05*sin(t/16)+1.48*cos(t/35);
   quad(1,at(s,-4.5,-.08),at(b,-4.5,-.08),at(b,-5.4,h(b)),at(s,-5.4,h(s)),'#bcc1b4',s/6,0,b/6,h(s)/3);
-  if(!city&&!desert)quad(1,at(s,-5.4,h(s)),at(b,-5.4,h(b)),at(b,-21,12),at(s,-21,12),'#687b4b',s/8,0,b/8,2);
+  if(!city&&!desert)quad(1,at(s,-5.4,h(s)),at(b,-5.4,h(b)),at(b,-21,12),at(s,-21,12),snow?'#f4f8ff':gravel?'#ebdbca':'#687b4b',s/8,0,b/8,2);
   if(!city&&!desert)quad(1,at(s,4.48),at(b,4.48),at(b,23,-13),at(s,23,-13),'#688251',s/6,0,b/6,3);
   if(!bamboo&&!desert)for(let [d1,y1,d2,y2,col] of [[4.74,.45,4.64,.54,'#647077'],[4.64,.54,4.7,.64,'#9faaa9'],[4.7,.64,4.63,.76,'#687377'],[4.63,.76,4.74,.81,'#e1e4d8']])
     quad(0,at(s,d1,y1),at(b,d1,y1),at(b,d2,y2),at(s,d2,y2),col);
@@ -529,7 +530,20 @@ for(let start=-40;start<end+145;start+=80){
     let green=['#425a2a','#718348','#91a95d','#324529'][j];
     quad(0,u(-.09,-2),u(.09,-2),u(.045,ht),u(-.045,ht),green);
     quad(0,u(-.069,-2),u(-.032,-2),u(-.018,ht),u(-.035,ht),'#abba6a');
-    if(j===0)plant(s,d-side*lean,ht*.46,5+rand()*4,2)
+    if(j===0){
+     // Attach both the branches and the leaf sprays to this culm.
+     for(let m=0;m<5;m++){
+      let y=ht*(.38+.098*m),sign=m%2?-1:1;
+      let length=sign*(.8+rand()*1.18);
+      const twig=(t,dy=0)=>u(t*length,y+t*.58+dy);
+      quad(0,twig(0),twig(1),twig(1,.016),twig(0,.04),green);
+      for(let k=0;k<7;k++){
+       let t=.18+k*.125,dl=sign*(.25+rand()*.68),sag=.25+rand()*.61;
+       let x=t*length,Y=y+t*.58;
+       quad(0,u(x,Y),u(x+.45*dl,Y-sag*.16),u(x+dl,Y-sag),u(x+.34*dl,Y-sag*.29-.09),['#5b852c','#406026','#a3ad3b','#708731'][k%4])
+      }
+     }
+    }
    }
   }
   if(!city&&!snow&&!bamboo&&!desert&&!gravel){
@@ -599,12 +613,15 @@ function render(p,fog,wide){
  let height=wide?1.12:1.36,grade=(altitude(s+9)-altitude(s))/9;
  let tilt=grade-(wide?.078:.042)+pitch+.002*sin(s*2.3)+bump*.032*sin(p.time*61);
  let density=desert?(.005+.024*sand(s)+(fog?.012:0)):fog?(snow?.023:city?.017:.026):city?.007:snow?.009:bamboo?.019:.0098;wet.uniforms.density.value=scene.fog.density=density;
- sectors.forEach(({group,start})=>group.visible=start<s+215&&start+80>s-20);
+ sectors.forEach(({group,start})=>group.visible=start<s+(bamboo?124:215)&&start+80>s-20);
  const pose=(c,y,r)=>{c.position.set(...at(s,d,y));c.rotation.set(r,-h,roll,'YXZ');c.updateMatrixWorld()};
  pose(camera,height,tilt);pose(mirror,-height,grade*2-tilt);
  matrix.multiplyMatrices(mirror.projectionMatrix,mirror.matrixWorldInverse);
  sky.repeat.x=(desert||snow||bamboo)?.237:.48;sky.repeat.y=.94;sky.offset.x=.356+h*.289;sky.offset.y=(city?-.125:desert?-.066:.03)+tilt*.7;
- renderer.setRenderTarget(refl);renderer.render(scene,mirror);renderer.setRenderTarget(null);renderer.render(scene,camera)
+ if(!gravel&&!desert&&!bamboo){
+  renderer.setRenderTarget(refl);renderer.render(scene,mirror);renderer.setRenderTarget(null)
+ }
+ renderer.render(scene,camera)
 }
 function dispose(){
  const used=new Set(mats);
